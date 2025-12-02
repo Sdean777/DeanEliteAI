@@ -1,15 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "./chat-message";
 import { ChatInput } from "./chat-input";
-import { getAssistantReply } from "@/lib/mock-service";
+import { createConversation, getConversationMessages, sendChatMessage } from "@/lib/api";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
-
-interface Message {
-  role: "user" | "assistant";
-  content: string;
-}
+import type { Message } from "@shared/schema";
 
 interface ChatInterfaceProps {
   className?: string;
@@ -17,14 +13,38 @@ interface ChatInterfaceProps {
 }
 
 export function ChatInterface({ className, isWidget = false }: ChatInterfaceProps) {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "assistant",
-      content: "Welcome to Dean’z Elite AI. How can I assist you today?",
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [conversationId, setConversationId] = useState<number | null>(null);
+  const [isInitializing, setIsInitializing] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    async function initConversation() {
+      try {
+        const conversation = await createConversation("Dean'z Elite AI Session");
+        setConversationId(conversation.id);
+        
+        const initialMessages = await getConversationMessages(conversation.id);
+        
+        if (initialMessages.length === 0) {
+          const welcomeResponse = await sendChatMessage(
+            conversation.id,
+            "__SYSTEM_WELCOME__"
+          );
+          setMessages([welcomeResponse.assistantMessage]);
+        } else {
+          setMessages(initialMessages);
+        }
+      } catch (error) {
+        console.error("Failed to initialize conversation:", error);
+      } finally {
+        setIsInitializing(false);
+      }
+    }
+
+    initConversation();
+  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -33,19 +53,27 @@ export function ChatInterface({ className, isWidget = false }: ChatInterfaceProp
   }, [messages, isLoading]);
 
   const handleSend = async (content: string) => {
-    const newMessages = [...messages, { role: "user", content } as Message];
-    setMessages(newMessages);
+    if (!conversationId) return;
+
     setIsLoading(true);
 
     try {
-      const reply = await getAssistantReply(newMessages);
-      setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
+      const response = await sendChatMessage(conversationId, content);
+      setMessages((prev) => [...prev, response.userMessage, response.assistantMessage]);
     } catch (error) {
-      console.error("Failed to get reply", error);
+      console.error("Failed to send message:", error);
     } finally {
       setIsLoading(false);
     }
   };
+
+  if (isInitializing) {
+    return (
+      <div className={cn("flex items-center justify-center h-full", className)}>
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className={cn("flex flex-col h-full overflow-hidden bg-background", className)}>
@@ -54,7 +82,7 @@ export function ChatInterface({ className, isWidget = false }: ChatInterfaceProp
           <div className="flex items-center gap-3">
             <div className="h-3 w-3 rounded-full bg-primary animate-pulse shadow-[0_0_10px_var(--color-primary)]" />
             <h1 className="text-lg font-heading font-semibold tracking-wide">
-              Dean’z Elite AI
+              Dean'z Elite AI
             </h1>
           </div>
         </header>
@@ -62,8 +90,8 @@ export function ChatInterface({ className, isWidget = false }: ChatInterfaceProp
 
       <ScrollArea className="flex-1 p-4">
         <div className="flex flex-col gap-2 pb-4">
-          {messages.map((msg, i) => (
-            <ChatMessage key={i} role={msg.role} content={msg.content} />
+          {messages.map((msg) => (
+            <ChatMessage key={msg.id} role={msg.role} content={msg.content} />
           ))}
           {isLoading && (
             <div className="flex items-center gap-2 p-4 text-muted-foreground animate-pulse">
