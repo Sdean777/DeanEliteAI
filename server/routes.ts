@@ -3,42 +3,33 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertConversationSchema, insertMessageSchema } from "@shared/schema";
 import { fromError } from "zod-validation-error";
+import OpenAI from "openai";
 
+const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 async function getAssistantReply(userMessage: string): Promise<string> {
-  const delay = Math.floor(Math.random() * 1000) + 500;
-  
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      if (userMessage === "__SYSTEM_WELCOME__") {
-        resolve("Welcome to Dean'z Elite AI. How can I assist you today?");
-        return;
-      }
-      
-      const message = userMessage.toLowerCase();
-      
-      if (message.includes("hello") || message.includes("hi")) {
-        resolve("Greetings. I am Dean'z Elite AI. How may I elevate your workflow today?");
-      } else if (message.includes("who are you")) {
-        resolve("I am Dean'z Elite AI, a sophisticated assistant designed for precision and excellence.");
-      } else if (message.includes("help")) {
-        resolve("I am capable of extensive analysis, content generation, and strategic advice. Please state your objective.");
-      } else {
-        const responses = [
-          "I've analyzed that request. Here is the optimal solution.",
-          "Processing complete. The data suggests a new approach.",
-          "Indeed. Let's refine that idea further.",
-          "I am at your service. Systems are operating at peak efficiency.",
-          "An interesting query. Accessing elite knowledge base...",
-          "Affirmative. Executing high-priority task logic.",
-          "I can certainly assist with that. Precision is my specialty.",
-        ];
-        const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-        resolve(randomResponse);
-      }
-    }, delay);
-  });
-}
+  try {
+    const completion = await client.responses.create({
+      model: "gpt-5.1",
+      input: [
+        {
+          role: "system",
+          content:
+            "You are Dean’z Elite AI — a highly advanced assistant that provides deep, detailed, powerful explanations. Always respond with clarity, structure, and full reasoning unless asked to shorten your answer."
+        },
+        {
+          role: "user",
+          content: userMessage
+        }
+      ],
+      max_output_tokens: 2048
+    });
 
+    return completion.output_text;
+  } catch (error) {
+    console.error("AI Error:", error);
+    return "I’m sorry — I couldn’t process that request.";
+  }
+}
 export async function registerRoutes(
   httpServer: Server,
   app: Express
