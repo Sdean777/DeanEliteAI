@@ -18,6 +18,28 @@ export function ChatInterface({ className, isWidget = false }: ChatInterfaceProp
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [isInitializing, setIsInitializing] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Voice toggle UI state
+  const [voiceOn, setVoiceOn] = useState(
+    typeof window !== "undefined"
+      ? window.localStorage.getItem("voiceEnabled") !== "off"
+      : true
+  );
+
+  // Toggle function updates localStorage + state
+  function toggleVoice() {
+    const newState = !voiceOn;
+    setVoiceOn(newState);
+
+    try {
+      if (newState) {
+        window.localStorage.setItem("voiceEnabled", "on");
+      } else {
+        window.localStorage.setItem("voiceEnabled", "off");
+      }
+    } catch (err) {
+      console.error("Failed to save voice setting:", err);
+    }
+  }
 
   useEffect(() => {
     async function initConversation() {
@@ -78,15 +100,27 @@ export function ChatInterface({ className, isWidget = false }: ChatInterfaceProp
   return (
     <div className={cn("flex flex-col h-full overflow-hidden bg-background", className)}>
       {!isWidget && (
-        <header className="flex items-center border-b border-border p-4 bg-background/50 backdrop-blur-sm sticky top-0 z-10">
+        <header className="flex items-center justify-between border-b border-border p-4 bg-background/50 backdrop-blur-sm sticky top-0 z-10">
+
+          {/* Left side: Logo + Title */}
           <div className="flex items-center gap-3">
             <div className="h-3 w-3 rounded-full bg-primary animate-pulse shadow-[0_0_10px_var(--color-primary)]" />
             <h1 className="text-lg font-heading font-semibold tracking-wide">
-              Dean'z Elite AI
+              Dean’z Elite AI
             </h1>
           </div>
+
+          {/* Right side: Voice Toggle */}
+          <button
+            onClick={toggleVoice}
+            className="px-3 py-1 text-sm rounded-md border border-border bg-card hover:bg-accent transition"
+          >
+            {voiceOn ? "🎙️ Voice On" : "🔇 Voice Off"}
+          </button>
+
         </header>
       )}
+   
 
       <ScrollArea className="flex-1 p-4">
         <div className="flex flex-col gap-2 pb-4">
