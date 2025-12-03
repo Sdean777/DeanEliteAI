@@ -1,13 +1,51 @@
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { Bot, User } from "lucide-react";
+import React from "react";
+let voiceEnabled = true;
 
+function speakText(text: string) {
+  if (!voiceEnabled) return;
+
+  if (typeof window === "undefined") return;
+  if (!("speechSynthesis" in window)) {
+    console.warn("Text-to-speech not supported in this browser.");
+    return;
+  }
+
+  try {
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    utterance.rate = 1.0;
+    utterance.pitch = 1.0;
+    utterance.volume = 1.0;
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  } catch (err) {
+    console.error("Error speaking text:", err);
+  }
+}
 interface ChatMessageProps {
   role: "user" | "assistant";
   content: string;
 }
 
 export function ChatMessage({ role, content }: ChatMessageProps) {
+  React.useEffect(() => {
+    if (role !== "assistant") return;
+
+    const text =
+      typeof content === "string"
+        ? content
+        : Array.isArray(content)
+      ? (content.map((c: any) => c?.text ?? "").join(" "))
+        : "";
+
+    if (!text.trim()) return;
+
+    speakText(text);
+  }, [role, content]);
   const isUser = role === "user";
 
   return (
