@@ -3,6 +3,9 @@ import { motion } from "framer-motion";
 import { Bot, User } from "lucide-react";
 import React from "react";
 let voiceEnabled = true;
+export function setVoiceEnabled(enabled: boolean) {
+  voiceEnabled = enabled;
+}
 
 function speakText(text: string) {
   if (!voiceEnabled) return;

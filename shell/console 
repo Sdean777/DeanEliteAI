@@ -1,1 +1,1 @@
-npm install openai
+npm install @anthropic-ai/sdk

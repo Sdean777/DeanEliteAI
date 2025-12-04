@@ -17,8 +17,7 @@ export const conversations = pgTable("conversations", {
 });
 
 export const messages = pgTable("messages", {
-  id: serial("id").primaryKey(),
-  conversationId: serial("conversation_id").notNull().references(() => conversations.id, { onDelete: "cascade" }),
+  id: serial("id").primaryKey(),                                                      conversationId: text("conversation_id").notNull(),
   role: text("role", { enum: ["user", "assistant"] }).notNull(),
   content: text("content").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
