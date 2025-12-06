@@ -23,11 +23,17 @@ export default function Home() {
       </div>
 
       <ChatWidget />
-      
-      <div className="fixed top-6 left-6 text-xs font-mono text-muted-foreground opacity-50 pointer-events-none">
-        DEAN'Z ELITE AI // V1.0.0
+      <div className="mt-6 text-center">
+        <a
+          href="/video"
+          className="text-lg font-semibold text-green-400 underline hover:text-green-300"
+        >
+          🎬 Go to Dean’z Elite Video Creator
+        </a>
       </div>
-
+        <div className="fixed top-6 left-6 text-xs font-mono text-muted-foreground opacity-50 pointer-events-none">
+            DEAN’Z ELITE AI – GLOBAL ACCESS ENABLED
+        </div>
       <div className="fixed bottom-6 left-6 max-w-md p-4 bg-card/80 backdrop-blur-sm border border-border rounded-lg text-xs text-muted-foreground">
         <p className="font-semibold mb-2 text-foreground">Embed on your website:</p>
         <code className="block p-2 bg-background/50 rounded text-primary font-mono break-all">
