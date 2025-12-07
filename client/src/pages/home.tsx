@@ -61,6 +61,14 @@ export default function Home() {
         }`}
       >
         <div className="w-full max-w-xl rounded-2xl border border-zinc-800 bg-zinc-950/80 p-8 shadow-2xl backdrop-blur-xl">
+          {/* Business logo */}
+          <div className="flex justify-center mb-4">
+            <img
+              src="/assets/deanz-logo.png"
+              alt="Dean'z Elite Enterprise Logo"
+              className="h-16 w-16 rounded-full object-cover shadow-lg shadow-emerald-500/30"
+            />
+          </div>
           <h1 className="text-center text-3xl font-semibold tracking-tight">
             Dean’z Elite Enterprise
           </h1>

@@ -1,234 +1,148 @@
 import React, { useState } from "react";
-import EngineSelector from "../components/EngineSelector";
-import { useEngine } from "../context/EngineContext";
 
-type JobMode = "text" | "image";
+type EngineId = "ray3" | "kling2" | "veo3" | "flux";
 
-const cardStyle: React.CSSProperties = {
-  border: "1px solid #333",
-  borderRadius: 12,
-  padding: 20,
-  marginTop: 24,
-  background: "#0b0b0f",
-};
+const ENGINES: { id: EngineId; label: string; tagline: string; notes: string }[] = [
+  {
+    id: "ray3",
+    label: "Ray3 • Cinematic HDR",
+    tagline: "Story-first, high-drama cinema.",
+    notes: "Best for trailers, emotional scenes, and slow, powerful shots.",
+  },
+  {
+    id: "kling2",
+    label: "Kling 2 • Motion & Social",
+    tagline: "Fast, smooth motion.",
+    notes: "Perfect for TikToks, Reels, fast walkthroughs, and dynamic camera moves.",
+  },
+  {
+    id: "veo3",
+    label: "Veo 3 • Ultra Realism",
+    tagline: "Hyper-real visual quality.",
+    notes: "Use when you want faces, environments, and details to look almost real.",
+  },
+  {
+    id: "flux",
+    label: "Flux LoRA • Your Identity",
+    tagline: "Your personal brand engine.",
+    notes: "Uses your trained LoRA model to keep your face and branding consistent.",
+  },
+];
 
-const labelStyle: React.CSSProperties = {
-  display: "block",
-  fontSize: 12,
-  fontWeight: 600,
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
-  marginBottom: 6,
-  opacity: 0.8,
-};
-
-const inputStyle: React.CSSProperties = {
-  width: "100%",
-  borderRadius: 8,
-  border: "1px solid #333",
-  background: "#050509",
-  color: "#f9fafb",
-  padding: "10px 12px",
-  fontSize: 14,
-};
-
-const Studio: React.FC = () => {
-  const { engine } = useEngine();
-
-  const [mode, setMode] = useState<JobMode>("text");
-  const [prompt, setPrompt] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
-  const [duration, setDuration] = useState<string>("8");
-  const [status, setStatus] = useState<string | null>(null);
-
-  function handleGenerate(e: React.FormEvent) {
-    e.preventDefault();
-
-    if (!prompt.trim()) {
-      setStatus("Please enter a prompt before generating.");
-      return;
-    }
-
-    // 🚧 PHASE B will replace this with real API calls (Ray3 / Kling / Veo / Flux).
-    setStatus(
-      `Ready to call ${engine.toUpperCase()} with a ${
-        mode === "text" ? "text-to-video" : "image-to-video"
-      } job (duration: ${duration}s). Backend wiring comes next.`
-    );
-  }
+export default function Studio() {
+  const [activeEngine, setActiveEngine] = useState<EngineId>("ray3");
 
   return (
-    <div
-      style={{
-        padding: "1.5rem",
-        maxWidth: 960,
-        margin: "0 auto",
-        color: "#e5e7eb",
-      }}
-    >
-      {/* Engine selector bar */}
-      <EngineSelector />
-
+    <div className="min-h-screen bg-black text-white px-4 py-6">
       {/* Header */}
-      <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 4 }}>
-        Dean’z Elite Studio
-      </h1>
-      <p style={{ fontSize: 14, opacity: 0.8, marginBottom: 16 }}>
-        Design cinematic shots, pick your engine, and we’ll send the job to
-        Ray3, Kling, Veo, or your Flux LoRA in the next phase.
-      </p>
+      <header className="mb-6 flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Dean’z Elite Studio
+          </h1>
+          <p className="text-sm text-zinc-400">
+            Your control room for Ray3, Kling 2, Veo 3, and your Flux LoRA identity.
+          </p>
+        </div>
 
-      {/* Active engine info */}
-      <div
-        style={{
-          fontSize: 13,
-          marginBottom: 8,
-          opacity: 0.9,
-        }}
-      >
-        Active engine:{" "}
-        <span style={{ fontWeight: 600, color: "#4ade80" }}>{engine}</span>
-      </div>
+        <div className="flex items-center gap-2 text-xs">
+          <a
+            href="/"
+            className="rounded-full border border-zinc-700 px-3 py-1 text-zinc-300 hover:border-emerald-400 hover:text-emerald-300"
+          >
+            ← Lobby
+          </a>
+          <a
+            href="/video"
+            className="rounded-full border border-zinc-700 px-3 py-1 text-zinc-300 hover:border-emerald-400 hover:text-emerald-300"
+          >
+            🎥 Go to Video Creator
+          </a>
+        </div>
+      </header>
 
-      {/* Video job form card */}
-      <div style={cardStyle}>
-        <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 12 }}>
-          Create a New Video Job
-        </h2>
-
-        <form onSubmit={handleGenerate}>
-          {/* Mode toggle */}
-          <div style={{ marginBottom: 16 }}>
-            <span style={labelStyle}>Mode</span>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button
-                type="button"
-                onClick={() => setMode("text")}
-                style={{
-                  flex: 1,
-                  padding: "8px 10px",
-                  borderRadius: 999,
-                  border:
-                    mode === "text" ? "2px solid #4ade80" : "1px solid #333",
-                  background:
-                    mode === "text" ? "#022c22" : "rgba(15,23,42,0.8)",
-                  color: "#f9fafb",
-                  fontSize: 13,
-                  cursor: "pointer",
-                }}
-              >
-                📝 Text → Video
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setMode("image")}
-                style={{
-                  flex: 1,
-                  padding: "8px 10px",
-                  borderRadius: 999,
-                  border:
-                    mode === "image" ? "2px solid #4ade80" : "1px solid #333",
-                  background:
-                    mode === "image" ? "#022c22" : "rgba(15,23,42,0.8)",
-                  color: "#f9fafb",
-                  fontSize: 13,
-                  cursor: "pointer",
-                }}
-              >
-                🖼️ Image → Video
-              </button>
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1.7fr),minmax(0,1.3fr)]">
+        {/* LEFT: Engine board */}
+        <section className="space-y-4">
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4">
+            <h2 className="text-sm font-semibold text-zinc-200 mb-3">
+              Engine Board
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {ENGINES.map((e) => (
+                <button
+                  key={e.id}
+                  onClick={() => setActiveEngine(e.id)}
+                  className={`rounded-xl border px-3 py-2 text-left text-sm transition ${
+                    activeEngine === e.id
+                      ? "border-emerald-400 bg-emerald-500/10 text-emerald-200"
+                      : "border-zinc-700 bg-zinc-900/60 text-zinc-200 hover:border-emerald-300/70"
+                  }`}
+                >
+                  <div className="font-medium">{e.label}</div>
+                  <div className="text-xs text-zinc-400 mt-1">{e.tagline}</div>
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Prompt */}
-          <div style={{ marginBottom: 16 }}>
-            <label style={labelStyle}>Prompt</label>
-            <textarea
-              style={{ ...inputStyle, minHeight: 90, resize: "vertical" }}
-              placeholder="Describe the scene, camera movement, emotion, lighting, etc."
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-            />
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4 text-sm text-zinc-200">
+            <h2 className="text-sm font-semibold text-zinc-200 mb-2">
+              How to Use This Studio
+            </h2>
+            <ol className="list-decimal list-inside space-y-1 text-xs text-zinc-300">
+              <li>Use the Video Creator to send jobs to your selected engine.</li>
+              <li>
+                In the next phase, this Studio page will show live job status and recent
+                renders for each engine.
+              </li>
+              <li>
+                Flux LoRA will power your “Sherwin identity” shots so your face and brand
+                stay consistent across content.
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        {/* RIGHT: Active engine details + Coming soon */}
+        <section className="space-y-4">
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4 text-sm">
+            <h2 className="text-sm font-semibold text-zinc-200 mb-2">
+              Active Engine Details
+            </h2>
+
+            {ENGINES.map((e) =>
+              e.id === activeEngine ? (
+                <div key={e.id} className="space-y-2">
+                  <p className="text-emerald-300 text-xs uppercase tracking-wide">
+                    {e.label}
+                  </p>
+                  <p className="text-zinc-200 text-sm">{e.tagline}</p>
+                  <p className="text-zinc-400 text-xs">{e.notes}</p>
+                </div>
+              ) : null
+            )}
           </div>
 
-          {/* Image URL – only for image mode */}
-          {mode === "image" && (
-            <div style={{ marginBottom: 16 }}>
-              <label style={labelStyle}>Image URL (for image-to-video)</label>
-              <input
-                type="text"
-                style={inputStyle}
-                placeholder="https://your-reference-image.jpg"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-              />
-              <div style={{ fontSize: 11, opacity: 0.7, marginTop: 4 }}>
-                Later we can upgrade this to a real file upload that sends the
-                image to Fal.ai or Luma.
-              </div>
-            </div>
-          )}
-
-          {/* Duration */}
-          <div style={{ marginBottom: 16 }}>
-            <label style={labelStyle}>Duration (seconds)</label>
-            <select
-              style={inputStyle}
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-            >
-              <option value="2">2s (very fast preview)</option>
-              <option value="4">4s</option>
-              <option value="8">8s (cinematic sweet spot)</option>
-              <option value="12">12s</option>
-            </select>
+          <div className="rounded-2xl border border-dashed border-zinc-700 bg-zinc-950/50 p-4 text-xs text-zinc-400 space-y-2">
+            <h3 className="text-sm font-semibold text-zinc-200">
+              Recent Renders (Coming Soon)
+            </h3>
+            <p>
+              This panel will soon show your latest videos for{" "}
+              <span className="text-emerald-300">Ray3</span>,{" "}
+              <span className="text-emerald-300">Kling 2</span>,{" "}
+              <span className="text-emerald-300">Veo 3</span>, and{" "}
+              <span className="text-emerald-300">Flux LoRA</span>.
+            </p>
+            <p>
+              Once the backend pipeline is connected, every job you queue in the Video
+              Creator will appear here with thumbnails, download links, and reuseable
+              prompts.
+            </p>
           </div>
-
-          {/* Generate button */}
-          <button
-            type="submit"
-            style={{
-              marginTop: 4,
-              padding: "10px 18px",
-              borderRadius: 999,
-              border: "none",
-              background:
-                "linear-gradient(135deg, #22c55e, #16a34a, #22c55e)",
-              color: "#020617",
-              fontWeight: 700,
-              fontSize: 14,
-              cursor: "pointer",
-            }}
-          >
-            🎬 Queue Video Job
-          </button>
-        </form>
-
-        {/* Status / mock output */}
-        {status && (
-          <div
-            style={{
-              marginTop: 16,
-              fontSize: 13,
-              padding: 10,
-              borderRadius: 8,
-              background: "#020617",
-              border: "1px solid #1f2937",
-            }}
-          >
-            {status}
-          </div>
-        )}
-      </div>
-
-      {/* Future: recent jobs list */}
-      <div style={{ marginTop: 24, fontSize: 12, opacity: 0.7 }}>
-        Coming next: a “Recent Renders” panel where you can preview, download,
-        and reuse prompts for Ray3, Kling 2.1, Veo 3, and Flux LoRA jobs.
+        </section>
       </div>
     </div>
   );
-};
-
-export default Studio;
+}
