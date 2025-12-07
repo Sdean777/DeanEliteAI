@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Route, Switch } from "wouter";
 import { Toaster } from "./components/ui/toaster";
 
 import Home from "./pages/home";
@@ -20,6 +20,8 @@ function Router() {
       <Route path="/courses" component={Courses} />
       <Route path="/studio" component={Studio} />
       <Route path="/settings" component={Settings} />
+
+      {/* Catch all unmatched routes */}
       <Route component={NotFound} />
     </Switch>
   );
